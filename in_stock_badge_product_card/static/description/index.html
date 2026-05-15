@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<section class="container-fluid py-5 text-center" style="background-color:#27ae60;">
+    <h1 class="text-white font-weight-bold" style="font-size:2.2rem;">
+        In Stock / Out of Stock badge on product cards
+    </h1>
+    <p class="text-white mt-2" style="font-size:1.1rem; opacity:0.9;">
+        Display an <strong>In Stock</strong> / <strong>Out of Stock</strong> badge
+        on every product card in your Odoo online shop — automatically.
+    </p>
+</section>
+
+<!-- ============================================================
+     OVERVIEW
+============================================================ -->
+<section class="container mt-5">
+    <h2 class="font-weight-bold mb-3">Overview</h2>
+    <p>
+        <strong>Stock Badge Website</strong> adds a visible availability badge to every product
+        card on your eCommerce storefront. Customers can immediately know whether a product
+        is available without opening the product page, reducing unnecessary clicks and
+        improving the shopping experience.
+    </p>
+    <p>
+        The badge is computed using Odoo's native <strong>Forecasted Quantity</strong>
+        (<code>virtual_available</code>) field on the product template. This means the badge
+        does <strong>not</strong> only reflect the current on-hand stock — it also takes into
+        account all confirmed incoming and outgoing stock moves (pending receipts, deliveries,
+        manufacturing orders, etc.).
+    </p>
+
+    <!-- Important notice box -->
+    <div class="mt-4 p-4 border-left border-warning" style="background-color:#fffbea; border-left:4px solid #f39c12 !important;">
+        <h5 class="font-weight-bold" style="color:#e67e22;">&#9888; Important — Forecasted Quantity, not On-Hand</h5>
+        <p class="mb-1">
+            The badge uses <code>virtual_available</code> (Forecasted Qty), <strong>not</strong>
+            <code>qty_available</code> (On-Hand Qty).
+        </p>
+        <ul class="mb-0 pl-4">
+            <li>
+                A product with <strong>0 units on hand</strong> but a <strong>confirmed incoming
+                receipt of 10 units</strong> will show <span style="color:#27ae60;font-weight:bold;">In Stock</span>,
+                because its forecasted quantity is +10.
+            </li>
+            <li>
+                A product with <strong>5 units on hand</strong> but a <strong>confirmed outgoing
+                delivery of 5 units</strong> will show <span style="color:#c0392b;font-weight:bold;">Out of Stock</span>,
+                because its forecasted quantity is 0.
+            </li>
+            <li>
+                The threshold is <strong>strictly greater than zero</strong>:
+                <code>virtual_available &gt; 0</code> → In Stock, otherwise → Out of Stock.
+            </li>
+            <li>
+                <strong>Practical case:</strong> a product with 3 units on hand but all 3
+                reserved for a confirmed customer delivery has a Forecasted Qty of 0 →
+                displayed as <span style="color:#c0392b;font-weight:bold;">Out of Stock</span>
+                on the website, even though physical stock exists in the warehouse.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<!-- ============================================================
+     HOW THE BADGE LOGIC WORKS
+============================================================ -->
+<section class="container mt-5">
+    <h2 class="font-weight-bold mb-4">Badge Logic Explained</h2>
+    <div class="row">
+
+        <!-- In Stock -->
+        <div class="col-md-6 mb-4">
+            <div class="p-4 rounded h-100" style="background-color:#eafaf1; border:1px solid #27ae60;">
+                <h4 class="font-weight-bold" style="color:#27ae60;">
+                    &#10003; In Stock (green badge)
+                </h4>
+                <p class="mb-2">Displayed when: <code>virtual_available &gt; 0</code></p>
+                <p class="mb-1"><strong>virtual_available includes:</strong></p>
+                <ul class="pl-4 mb-0">
+                    <li>Current on-hand quantity</li>
+                    <li>+ Confirmed incoming receipts (Purchase Orders)</li>
+                    <li>+ Confirmed incoming manufacturing orders</li>
+                    <li>− Confirmed outgoing deliveries (Sale Orders)</li>
+                    <li>− Confirmed outgoing manufacturing components</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Out of Stock -->
+        <div class="col-md-6 mb-4">
+            <div class="p-4 rounded h-100" style="background-color:#fdedec; border:1px solid #c0392b;">
+                <h4 class="font-weight-bold" style="color:#c0392b;">
+                    &#10007; Out of Stock (red badge)
+                </h4>
+                <p class="mb-2">Displayed when: <code>virtual_available &lt;= 0</code></p>
+                <p class="mb-1"><strong>Typical cases:</strong></p>
+                <ul class="pl-4 mb-0">
+                    <li>On-hand stock is zero with no pending receipts</li>
+                    <li>All on-hand units are reserved by confirmed deliveries</li>
+                    <li>Forecasted quantity is negative (backorder situation)</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Comparison table -->
+    <h4 class="font-weight-bold mt-3 mb-3">Quick Reference — Badge vs. Stock Scenario</h4>
+    <table class="table table-bordered table-sm">
+        <thead style="background-color:#f2f2f2;">
+            <tr>
+                <th>On-Hand Qty</th>
+                <th>Incoming (confirmed)</th>
+                <th>Outgoing (confirmed)</th>
+                <th>Forecasted Qty</th>
+                <th>Badge shown</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>10</td><td>0</td><td>0</td><td>10</td>
+                <td><span style="color:#27ae60;font-weight:bold;">&#10003; In Stock</span></td>
+            </tr>
+            <tr>
+                <td>0</td><td>5</td><td>0</td><td>5</td>
+                <td><span style="color:#27ae60;font-weight:bold;">&#10003; In Stock</span></td>
+            </tr>
+            <tr>
+                <td>10</td><td>0</td><td>10</td><td>0</td>
+                <td><span style="color:#c0392b;font-weight:bold;">&#10007; Out of Stock</span></td>
+            </tr>
+            <tr>
+                <td>0</td><td>0</td><td>0</td><td>0</td>
+                <td><span style="color:#c0392b;font-weight:bold;">&#10007; Out of Stock</span></td>
+            </tr>
+            <tr>
+                <td>3</td><td>0</td><td>5</td><td>−2</td>
+                <td><span style="color:#c0392b;font-weight:bold;">&#10007; Out of Stock</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Real-world example -->
+    <div class="mt-4 p-4 border-left border-success" style="background-color:#eafaf1; border-left:4px solid #27ae60 !important;">
+        <h5 class="font-weight-bold" style="color:#27ae60;">&#128247; Real-World Example — Tested on Odoo 17</h5>
+        <p class="mb-2">
+            Consider two products in your shop:
+        </p>
+        <table class="table table-bordered table-sm mb-3">
+            <thead style="background-color:#f2f2f2;">
+                <tr>
+                    <th>Product</th>
+                    <th>On-Hand Qty</th>
+                    <th>Reserved (confirmed delivery)</th>
+                    <th>Forecasted Qty</th>
+                    <th>Badge on website</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>PEAK SHOES</strong></td>
+                    <td>5</td>
+                    <td>0</td>
+                    <td>5</td>
+                    <td><span style="color:#27ae60;font-weight:bold;">&#10003; IN STOCK</span></td>
+                </tr>
+                <tr>
+                    <td><strong>PEAK SHOES ROSY</strong></td>
+                    <td>3</td>
+                    <td>3 (reserved to a customer)</td>
+                    <td>0</td>
+                    <td><span style="color:#c0392b;font-weight:bold;">&#10007; OUT OF STOCK</span></td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="mb-0">
+            <strong>PEAK SHOES ROSY</strong> has <strong>3 units on hand</strong>, but all 3 are
+            reserved for a confirmed customer delivery. Its <strong>Forecasted Qty = 0</strong>,
+            so the website correctly displays <span style="color:#c0392b;font-weight:bold;">Out of Stock</span>
+            — preventing new customers from ordering a product that is already fully committed.
+        </p>
+    </div>
+</section>
+
+<!-- ============================================================
+     KEY FEATURES
+============================================================ -->
+<section class="container mt-5">
+    <h2 class="font-weight-bold mb-4">Key Features</h2>
+    <div class="row">
+
+        <div class="col-md-4 mb-4">
+            <div class="p-4 border rounded h-100">
+                <h4 class="font-weight-bold">&#128260; Forecasted Qty Based</h4>
+                <p>
+                    Uses <code>virtual_available</code> — reflects confirmed receipts
+                    and deliveries, not just physical on-hand stock.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="p-4 border rounded h-100">
+                <h4 class="font-weight-bold">&#127912; Clean Design</h4>
+                <p>
+                    Pill-shaped badges with uppercase text and icon — integrates
+                    naturally with any Odoo eCommerce theme.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="p-4 border rounded h-100">
+                <h4 class="font-weight-bold">&#9881; Zero Configuration</h4>
+                <p>
+                    Install and go. Badges appear automatically on all product
+                    cards — no settings required.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="p-4 border rounded h-100">
+                <h4 class="font-weight-bold">&#128279; Lightweight</h4>
+                <p>
+                    One CSS file, one QWeb template override.
+                    No JavaScript, no external dependencies.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="p-4 border rounded h-100">
+                <h4 class="font-weight-bold">&#128345; Placed Above Price</h4>
+                <p>
+                    Badge is injected just before the price block — visible
+                    at a glance without scrolling or opening the product page.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="p-4 border rounded h-100">
+                <h4 class="font-weight-bold">&#128275; Safe Read</h4>
+                <p>
+                    Stock is read with <code>sudo()</code> to ensure the badge
+                    is visible to all website visitors regardless of their access rights.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ============================================================
+     HOW TO INSTALL
+============================================================ -->
+<section class="container mt-5">
+    <h2 class="font-weight-bold mb-3">Installation</h2>
+    <ol class="pl-4">
+        <li class="mb-2">
+            Copy the <code>stock_badge_website</code> folder into your Odoo addons directory.
+        </li>
+        <li class="mb-2">
+            Update the apps list: <em>Apps → Update Apps List</em>.
+        </li>
+        <li class="mb-2">
+            Search for <strong>Stock Badge Website</strong> and click <strong>Install</strong>.
+        </li>
+        <li class="mb-2">
+            Visit your online shop — badges appear automatically on every product card.
+        </li>
+    </ol>
+    <p class="mt-2">
+        <strong>Requirement:</strong> the <em>Website Sale (eCommerce)</em> app must be installed.
+    </p>
+</section>
+
+<!-- ============================================================
+     TECHNICAL NOTES
+============================================================ -->
+<section class="container mt-5 mb-5">
+    <h2 class="font-weight-bold mb-3">Technical Notes</h2>
+    <ul class="pl-4">
+        <li class="mb-2"><strong>Odoo version:</strong> 17.0</li>
+        <li class="mb-2"><strong>Dependency:</strong> <code>website_sale</code></li>
+        <li class="mb-2">
+            <strong>Stock field:</strong> <code>product.template.virtual_available</code>
+            — Forecasted Quantity (on-hand + incoming − outgoing, confirmed moves only)
+        </li>
+        <li class="mb-2"><strong>Threshold:</strong> <code>virtual_available &gt; 0</code> → In Stock</li>
+        <li class="mb-2"><strong>Template overridden:</strong> <code>website_sale.products_item</code></li>
+        <li class="mb-2"><strong>License:</strong> LGPL-3 (free &amp; open source)</li>
+    </ul>
+</section>
+
+</body>
+</html>

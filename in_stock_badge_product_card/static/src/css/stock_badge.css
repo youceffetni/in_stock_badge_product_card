@@ -1,0 +1,44 @@
+/* =============================================
+   Stock Badge Website
+   Online Shop / E-commerce
+   ============================================= */
+
+.stock-badge-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+    margin-top: 4px;
+}
+
+.badge-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    line-height: 1.4;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* Green badge - In Stock */
+.badge-in-stock {
+    background-color: #27ae60;
+    color: #ffffff;
+    border: 1px solid #219a52;
+}
+
+/* Red badge - Out of Stock */
+.badge-out-of-stock {
+    background-color: #c0392b;
+    color: #ffffff;
+    border: 1px solid #a93226;
+}
+
+.badge-stock .fa {
+    font-size: 11px;
+}

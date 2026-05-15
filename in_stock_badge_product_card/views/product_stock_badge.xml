@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================
+         STOCK BADGE: QWeb template for the online shop
+         Based on virtual_available (forecasted quantity)
+         Injected before the price block on each product card
+    ================================================================ -->
+
+    <template id="product_stock_badge" inherit_id="website_sale.products_item" name="Stock Badge - Product Card">
+        <xpath expr="//div[hasclass('product_price')]" position="before">
+            <t t-set="is_available" t-value="product.sudo()._is_in_stock()"/>
+            <div class="stock-badge-wrapper">
+                <span t-if="is_available" class="badge-stock badge-in-stock">
+                    <i class="fa fa-check-circle"/> In Stock
+                </span>
+                <span t-else="" class="badge-stock badge-out-of-stock">
+                    <i class="fa fa-times-circle"/> Out of Stock
+                </span>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>
